@@ -74,8 +74,6 @@ OMP_NUM_THREADS=2 torchrun --nproc_per_node=2 train.py --batch-size 64 --epochs 
 python size.py
 ```
 
-The container in `deploy/` is for training. It does not install `rank-bm25`, so run `evaluate.py` outside it or add that package.
-
 ## License
 
 Code: [MIT](LICENSE). Data: arXiv metadata, CC0 1.0; see [data/README.md](data/README.md).
