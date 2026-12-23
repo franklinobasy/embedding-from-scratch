@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: embedder-train
+spec:
+  backoffLimit: 6                 # retries after a node or spot preemption; training resumes
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: train
+          image: registry.example.com/embedder:2026-12-23
+          command: ["torchrun", "--nproc_per_node=8", "train.py",
+                    "--batch-size", "4096", "--data", "/data", "--out", "/ckpt/run-01"]
+          resources:
+            limits:
+              nvidia.com/gpu: 8
+              memory: 512Gi
+              cpu: "64"
+          volumeMounts:
+            - { name: ckpt, mountPath: /ckpt }
+            - { name: data, mountPath: /data }
+            - { name: shm, mountPath: /dev/shm }
+      volumes:
+        - name: ckpt
+          persistentVolumeClaim: { claimName: embedder-checkpoints }
+        - name: data
+          persistentVolumeClaim: { claimName: embedder-data }
+        - name: shm               # NCCL and DataLoader workers need more than the 64 MB default
+          emptyDir: { medium: Memory, sizeLimit: 64Gi }
