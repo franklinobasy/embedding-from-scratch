@@ -74,6 +74,10 @@ OMP_NUM_THREADS=2 torchrun --nproc_per_node=2 train.py --batch-size 64 --epochs 
 python size.py
 ```
 
+## Related
+
+[fine-tune-embedding-model](https://github.com/franklinobasy/fine-tune-embedding-model) takes the other road on the same data: it fine-tunes a pretrained model (bge-small-en-v1.5) with sentence-transformers, and beats BM25 after 10 minutes on a CPU. Article: [How to Fine-Tune an Embedding Model on Your Own Data](https://franklinobasi.com/blog/fine-tune-embedding-model).
+
 ## License
 
 Code: [MIT](LICENSE). Data: arXiv metadata, CC0 1.0; see [data/README.md](data/README.md).
